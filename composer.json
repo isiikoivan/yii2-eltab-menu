@@ -1,0 +1,33 @@
+{
+    "name": "isiikoivan/yii2-eltab-menu",
+    "description": "Advanced multi-pass dynamic tab context active matching highlight system and persistence tracker for Yii2 framework.",
+    "type": "yii2-extension",
+    "require": {
+        "yiisoft/yii2": "~2.0.0",
+        "php": ">=5.6.0"
+    },
+    "license": "MIT",
+    "autoload": {
+        "psr-4": {
+            "Isiikoivan\\Yii2EltabMenu\\": "src/"
+        }
+    },
+    "authors": [
+        {
+            "name": "isiikoivan",
+            "email": "isiikoivan@gmail.com"
+        }
+    ],
+
+    "repositories": [
+        {
+            "type": "composer",
+            "url": "https://asset-packagist.org"
+        }
+    ],
+    "config": {
+        "allow-plugins": {
+            "yiisoft/yii2-composer": true
+        }
+    }
+}
