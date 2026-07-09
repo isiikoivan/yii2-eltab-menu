@@ -3,8 +3,9 @@
     "description": "Advanced multi-pass dynamic tab context active matching highlight system and persistence tracker for Yii2 framework.",
     "type": "yii2-extension",
     "require": {
-        "yiisoft/yii2": "~2.0.0",
-        "php": ">=5.6.0"
+        "yiisoft/yii2": ">=2.0.0",
+        "php": ">=5.6.0",
+      "rmrevin/yii2-fontawesome": "2.10.*"
     },
     "license": "MIT",
     "autoload": {
