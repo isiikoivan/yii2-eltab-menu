@@ -220,8 +220,8 @@ It also injects its scoped tab CSS into the view automatically.
 
 ## Companion Demo Template
 
-A complete demo template accompanies this package and demonstrates every option above with
-static session-backed CRUD data (no database required):
+A complete runnable demo lives in [`demo/`](demo/README.md). It demonstrates every option above
+with static session-backed CRUD data (no database required):
 
 - **Module tabs:** School, Students, Exams & Tests plus tabbed site documentation pages.
 - **Pass 1 direct CRUD tracking:** `index`, `view`, `create`, `update`, `delete`.
@@ -234,15 +234,59 @@ static session-backed CRUD data (no database required):
 - Every page includes an explanation card showing the live controller/action, URLs and how the
   active tab was resolved. The registry file is heavily commented as living documentation.
 
-Run the companion demo on any free port, for example:
+### Demo at a glance
+
+| Module | Start URL | What it demonstrates |
+| --- | --- | --- |
+| Site | `/site/index` | Tabbed documentation pages |
+| School | `/school/index` | `controllerId` fallback + kebab-case actions |
+| Students | `/student/index` | Full CRUD tab tracking |
+| Students (Pass 2) | `/student/report-card?ref=report-cards` | URL and referrer fallback |
+| Exams | `/exams-test/index` | Auto-reflected `refActions` |
+| Visibility | `/student/index` + Guest toggle | `visible => false` pruning |
+
+### Run the demo
+
+From the package repository root:
 
 ```bash
+cd demo
 composer install
 php yii serve 127.0.0.1 --port 8081
 ```
 
-Then open <http://127.0.0.1:8081/>. Use `--port` (or `-p`) to choose another port, and bind to
+Open <http://127.0.0.1:8081/>. Use `--port` (or `-p`) to choose another port, and bind to
 `0.0.0.0` instead of `127.0.0.1` if you want to access it from other devices on your network.
+
+For a click-by-click walkthrough, route map, troubleshooting, and Docker instructions, see
+[`demo/README.md`](demo/README.md).
+
+### Developing the widget locally
+
+The demo requires the published `isiikoivan/yii2-eltab-menu` package from Packagist. To test local
+changes to this repository, point the demo at your checkout with a Composer path repository.
+
+In `demo/composer.json`, use a permissive version constraint and add the path repository:
+
+```json
+"require": {
+    "isiikoivan/yii2-eltab-menu": "*"
+},
+"repositories": [
+    { "type": "path", "url": "../", "options": { "symlink": true } },
+    { "type": "composer", "url": "https://asset-packagist.org" }
+]
+```
+
+Then refresh the demo's dependencies:
+
+```bash
+cd demo
+composer update isiikoivan/yii2-eltab-menu
+```
+
+The `url` above assumes the demo is inside the package repository. If the demo is elsewhere,
+change it to the path of your local package checkout.
 
 ---
 

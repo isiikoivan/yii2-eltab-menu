@@ -8,7 +8,10 @@ $this->title = 'Eltabs Menu — Demo Home';
 ?>
 
 
-<h6 class=" alert alert-success  fw-bold m-2">This demo demostrates running  the  project on port 8081 =>   php yii server --port 8081  </h6>
+<h6 class="alert alert-success fw-bold m-2">
+    This demo demonstrates running the project on port 8081:
+    <code>php yii serve 127.0.0.1 --port 8081</code>
+</h6>
 
 <?= $this->render('//shared/_context', [
     'feature' => 'Site bundle — every site page is routed into the tab menu too',
