@@ -37,9 +37,6 @@ and persisted in the PHP session.
 
 ---
 
-## Quick start
-
-From the package repository root:
 
 ```bash
 cd demo
