@@ -185,6 +185,8 @@ class EltabMenuWidget extends Widget
             .sub-menu-location-tabs .clink_location a { display: block; padding: 10px 18px; text-decoration: none; color: #555; background: #f5f5f5; border: 1px solid #ddd; border-bottom: none; border-radius: 6px 6px 0 0; transition: all 0.2s ease-in-out; font-size: 14px; }
             .sub-menu-location-tabs .clink_location a:hover { background: #e9ecef; color: #000; }
             .sub-menu-location-tabs .clink_location.active a { background: #ffffff; color: #000; font-weight: 600; border-bottom: 2px solid #ffffff; position: relative; top: 2px; }
+            .sub-menu-location-tabs .clink_location a .eltab-icon-leading { margin-right: 5px; }
+            .sub-menu-location-tabs .clink_location a .eltab-icon-trailing { margin-left: 5px; }
         ";
 
         // Register standard styles gracefully onto the view layout manager stack

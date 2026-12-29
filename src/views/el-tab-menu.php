@@ -18,10 +18,34 @@ use yii\helpers\Url;
 
         $label = isset($item['label']) ? $item['label'] : '';
         $url   = isset($item['url']) ? $item['url'] : '#';
-        ?>
 
+        $iconConfig = (isset($item['icon']) && is_array($item['icon'])) ? $item['icon'] : [];
+        $positions  = [
+            'leading'  => 'eltab-icon-leading',
+            'trailing' => 'eltab-icon-trailing',
+        ];
+        $iconHtml   = [
+            'leading'  => '',
+            'trailing' => '',
+        ];
+
+        foreach ($positions as $position => $positionClass) {
+            $config = (isset($iconConfig[$position]) && is_array($iconConfig[$position])) ? $iconConfig[$position] : [];
+            $iconClass = isset($config['icon']) && is_string($config['icon']) ? trim($config['icon']) : '';
+            $iconStyle = isset($config['style']) && is_string($config['style']) ? trim($config['style']) : '';
+
+            if ($iconClass !== '') {
+                $styleAttr = ($iconStyle !== '') ? ' style="' . Html::encode($iconStyle) . '"' : '';
+                $iconHtml[$position] = '<i class="' . Html::encode($iconClass . ' ' . $positionClass) . '"'
+                    . $styleAttr . ' aria-hidden="true"></i>';
+            }
+        }
+        ?>
         <li class="<?= Html::encode($cssClass) ?>" id="tab-<?= Html::encode($id) ?>">
-            <?= Html::a(Html::encode($label), Url::to($url)) ?>
+            <?= Html::a(
+                $iconHtml['leading'] . Html::encode($label) . $iconHtml['trailing'],
+                Url::to($url)
+            ) ?>
         </li>
     <?php endforeach; ?>
 </ul>

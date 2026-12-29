@@ -33,6 +33,9 @@ $registrySnippet = <<<'PHP'
         'actions'     => ['index', 'view', 'create', 'update', 'delete'],
         'ref'         => 'ref=students',            // Pass 2 fallback token
         'visible'     => true,                      // strict false prunes the tab
+        'icon'        => [                           // optional (1.1.0+): leading / trailing
+            'leading' => ['icon' => 'fas fa-book'],  // host app supplies icon font CSS
+        ],
     ],
 ],
 PHP;
@@ -63,7 +66,9 @@ PHP;
                 <pre class="demo-code"><code><?= Html::encode($registrySnippet) ?></code></pre>
                 <p class="small text-body-secondary mt-3 mb-0">
                     Full option-by-option documentation with inline comments lives in
-                    <code>components/EltabsMenuRegistry.php</code>.
+                    <code>components/EltabsMenuRegistry.php</code>. The optional <code>icon</code> key (1.1.0+)
+                    renders leading/trailing icon classes; this demo loads Font Awesome 6 from CDN in
+                    <code>AppAsset</code>, while the widget itself bundles no icon library.
                 </p>
             </div>
         </div>
