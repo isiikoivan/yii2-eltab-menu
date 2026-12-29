@@ -42,6 +42,26 @@ $this->title = 'Feature Matrix — Eltabs Menu demo';
                     <td>Grade Sheet tab appears in both bundles; active only where controller + action match.</td>
                 </tr>
                 <tr>
+                    <td><code>icon.leading</code> only (1.1.0+)</td>
+                    <td><?= Html::a('Students', ['/student/index']) ?> / <?= Html::a('School Info', ['/school/index']) ?></td>
+                    <td>Icon before label only (<code>fa-users</code>, <code>fa-school</code>, <code>fa-clipboard-list</code>), using default spacing with no inline <code>style</code>.</td>
+                </tr>
+                <tr>
+                    <td><code>icon.trailing</code> only (1.1.0+)</td>
+                    <td><?= Html::a('Attendance', ['/student/attendance']) ?> / <?= Html::a('Classes', ['/school/classes']) ?></td>
+                    <td>Icon after label only (<code>fa-calendar-check</code>, <code>fa-layer-group</code>), using default spacing with no inline <code>style</code>.</td>
+                </tr>
+                <tr>
+                    <td><code>icon.leading</code> + <code>icon.trailing</code> (1.1.0+)</td>
+                    <td><?= Html::a('Grade Sheet', ['/exams-test/grade-sheet']) ?> / <?= Html::a('Terms', ['/school/terms']) ?></td>
+                    <td>Both positions together: custom inline styles on Grade Sheet vs default spacing on Terms.</td>
+                </tr>
+                <tr>
+                    <td><code>icon</code> omitted</td>
+                    <td><?= Html::a('Demo Home', ['/site/index']) ?> / <?= Html::a('Students', ['/student/index']) ?></td>
+                    <td>Tabs without <code>icon</code> render no <code>&lt;i&gt;</code> tags (identical anchor markup to 1.0.0). Font Awesome 6 CSS is loaded from CDN by <code>AppAsset</code>.</td>
+                </tr>
+                <tr>
                     <td>kebab-case action IDs for camelCase methods</td>
                     <td><?= Html::a('School Classes', ['/school/classes']) ?> / <?= Html::a('Grade Sheet', ['/exams-test/grade-sheet']) ?></td>
                     <td><code>actionCreateClass()</code> → <code>create-class</code>; <code>actionGradeSheet()</code> → <code>grade-sheet</code>.</td>

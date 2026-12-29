@@ -63,6 +63,13 @@ use Yii;
  *    |               |             |          | Compute RBAC in this registry, e.g.
  *    |               |             |          | 'visible' => Yii::$app->user->can('...').
  *    |               |             |          | Closures are NOT called by this version.
+ *    | `icon`        | array       | no       | Optional leading/trailing icons (1.1.0+):
+ *    |               |             |          | 'leading' and/or 'trailing' sub-arrays, each with
+ *    |               |             |          | 'icon' (CSS classes, e.g. 'fas fa-book') and
+ *    |               |             |          | optional 'style' (inline CSS string).
+ *    |               |             |          | Only non-empty icon classes render <i>.
+ *    |               |             |          | Host app must load the icon library CSS
+ *    |               |             |          | (this demo loads Font Awesome 6 via AppAsset CDN).
  *
  * 3. MATCHING ENGINE — PASS 1 (direct match)
  *    For every visible item, the widget checks:
@@ -103,10 +110,11 @@ class EltabsMenuRegistry
     {
         // ---------------------------------------------------------------------
         // Shared tab definition used in TWO controller bundles.
-        // It demonstrates the `controllers` whitelist containing multiple IDs:
-        // the tab is rendered on both "student" and "exams-test" bundles, and
-        // Pass 1 only marks it active when the current controller is allowed
-        // AND the current action is "grade-sheet".
+        // It demonstrates:
+        //   - the `controllers` whitelist containing multiple IDs: rendered on
+        //     both "student" and "exams-test" bundles, active when the current
+        //     controller is allowed AND the action is "grade-sheet";
+        //   - BOTH leading and trailing icons together, with custom inline styles.
         // ---------------------------------------------------------------------
         $gradeSheetTab = [
             'label'       => 'Grade Sheet',
@@ -114,6 +122,16 @@ class EltabsMenuRegistry
             'controllers' => ['student', 'exams-test'],
             'actions'     => ['grade-sheet'],
             'visible'     => true,
+            // Demonstrates optional leading and trailing icons (requires icon font CSS
+            // in the host app — loaded from Font Awesome 6 CDN in AppAsset).
+            'icon'        => [
+                'leading' => [
+                    'icon'  => 'fas fa-book'
+                ],
+                'trailing' => [
+                    'icon'  => 'fas fa-home'
+                   ],
+            ],
         ];
 
         $configs = [
@@ -156,6 +174,8 @@ class EltabsMenuRegistry
             //     actionCreateClass() => action ID "create-class".
             //   - `refActions` OMITTED -> auto reflection is used for Pass 2
             //     (not needed here because every school tab matches directly).
+            //   - Icon variations WITHOUT inline `style`: leading-only, trailing-only,
+            //     and both positions (widget CSS supplies default 5px spacing).
             // =================================================================
             'school' => [
                 'overview' => [
@@ -166,6 +186,12 @@ class EltabsMenuRegistry
                     // only matches when the current controller is "school".
                     'actions' => ['index'],
                     'visible' => true,
+                    // Leading icon only.
+                    'icon' => [
+                        'leading' => [
+                            'icon' => 'fas fa-school',
+                        ],
+                    ],
                 ],
 
                 'classes' => [
@@ -179,12 +205,27 @@ class EltabsMenuRegistry
                     // current action is harvested in refActions and either the
                     // referrer or current URL contains "ref=classes".
                     'ref' => 'ref=classes',
+                    // Trailing icon only.
+                    'icon' => [
+                        'trailing' => [
+                            'icon' => 'fas fa-layer-group',
+                        ],
+                    ],
                 ],
 
                 'terms' => [
                     'label'   => 'Terms & Calendar',
                     'url'     => ['/school/terms'],
                     'actions' => ['terms'],
+                    // Both icons, relying on default spacing (no `style` keys).
+                    'icon' => [
+                        'leading' => [
+                            'icon' => 'fas fa-calendar-days',
+                        ],
+                        'trailing' => [
+                            'icon' => 'fas fa-clock',
+                        ],
+                    ],
                 ],
             ],
 
@@ -197,6 +238,9 @@ class EltabsMenuRegistry
             //   - Pass 2 `ref` matching via current URL (report-card page).
             //   - Pass 2 `ref` persistence via HTTP Referer (archive page).
             //   - `visible` boolean pruning controlled by the sidebar role toggle.
+            //   - Side-by-side icon showcase: leading-only (Roster), trailing-only
+            //     (Attendance), icon-free tabs (Fees, Report Cards), and both icons
+            //     with inline styles on the shared Grade Sheet tab.
             // =================================================================
             'student' => [
                 // Explicit Pass 2 whitelist. Current action ID must appear here
@@ -218,6 +262,12 @@ class EltabsMenuRegistry
                     // `ref` token kept as an extra safety net for odd entry points.
                     'ref'         => 'ref=students',
                     'visible'     => true,
+                    // Leading icon only (default spacing).
+                    'icon'        => [
+                        'leading' => [
+                            'icon' => 'fas fa-users',
+                        ],
+                    ],
                 ],
 
                 'attendance' => [
@@ -226,6 +276,12 @@ class EltabsMenuRegistry
                     'controllers' => ['student'],
                     'actions'     => ['attendance'],
                     'ref'         => 'ref=attendance',
+                    // Trailing icon only (default spacing).
+                    'icon'        => [
+                        'trailing' => [
+                            'icon' => 'fas fa-calendar-check',
+                        ],
+                    ],
                 ],
 
                 'fees' => [
@@ -273,6 +329,8 @@ class EltabsMenuRegistry
             //     "grade-sheet" used in the explicit `actions` list.
             //   - `ref` fallback backed by auto-discovered refActions:
             //     actionResults() is automatically added as "results".
+            //   - Leading-only icon (`exams`) beside shared both-icons (`grade-sheet`)
+            //     and an icon-free tab (`results`).
             // =================================================================
             'exams-test' => [
                 // NOTE: no 'refActions' key here.
@@ -287,6 +345,12 @@ class EltabsMenuRegistry
                     // controller omitted -> widget controllerId fallback
                     'actions' => ['index', 'view', 'create', 'update', 'delete'],
                     'ref'     => 'ref=exams',
+                    // Leading icon only (default spacing).
+                    'icon'    => [
+                        'leading' => [
+                            'icon' => 'fas fa-clipboard-list',
+                        ],
+                    ],
                 ],
 
                 'grade-sheet' => $gradeSheetTab,

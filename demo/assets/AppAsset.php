@@ -27,6 +27,8 @@ class AppAsset extends AssetBundle
     public $baseUrl = '@web';
     public $css = [
         'css/site.css',
+        // Demo-only icon font (the widget itself does not bundle any icon library).
+        'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css',
     ];
     public $js = [
         'js/color-mode.js',

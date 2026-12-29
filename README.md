@@ -25,6 +25,9 @@ It combines a centralized menu registry with a **two-pass matching engine**:
   kebab-case and camelCase identifiers.
 - **Per-tab visibility pruning:** items with `'visible' => false` are removed before matching,
   allowing RBAC-style checks computed in the registry.
+- **Optional leading/trailing tab icons (1.1.0+):** render icon-font classes (Font Awesome,
+  Bootstrap Icons, etc.) before and/or after a tab label, with optional inline styles.
+  Tabs without `icon` render the same markup as `1.0.0`.
 - **Legacy-safe implementation:** avoids modern-only syntax in the widget runtime, supporting
   PHP 5.6 through PHP 8.x.
 
@@ -43,6 +46,10 @@ Or add it to your `composer.json`:
 ```json
 "isiikoivan/yii2-eltab-menu": "^1.0"
 ```
+
+`^1.0` covers `>=1.0.0 <2.0.0`, so running `composer update isiikoivan/yii2-eltab-menu` upgrades
+`1.0.0` installs to `1.1.0` (which adds tab icons) automatically. Use `"^1.1"` in your constraint
+if you want to require icon support explicitly.
 
 ---
 
@@ -87,6 +94,8 @@ class EltabsMenuRegistry
                     'actions'     => ['index', 'view', 'create', 'update', 'delete'],
                     'ref'         => 'ref=students',
                     'visible'     => true,
+                    // Optional (1.1.0+): requires an icon font CSS loaded by your app.
+                    'icon'        => ['leading' => ['icon' => 'fas fa-users']],
                 ],
 
                 'attendance' => [
@@ -160,16 +169,18 @@ $dynamicTabs = EltabsMenuRegistry::getTabs($currentControllerId);
 </div>
 ```
 
-The widget renders:
+The widget renders (showing the `roster` leading icon from step 1 on an active request):
 
 ```html
 <ul class="sub-menu-location-tabs">
-    <li class="clink_location active" id="tab-roster"><a href="...">Student Roster</a></li>
+    <li class="clink_location active" id="tab-roster"><a href="/student/index"><i class="fas fa-users eltab-icon-leading" aria-hidden="true"></i>Student Roster</a></li>
+    <li class="clink_location" id="tab-attendance"><a href="/student/attendance">Attendance Log</a></li>
     ...
 </ul>
 ```
 
-It also injects its scoped tab CSS into the view automatically.
+It also injects its scoped tab CSS into the view automatically (including the default `5px` icon
+spacing rules used when an icon has no inline `style`).
 
 ---
 
@@ -185,6 +196,7 @@ It also injects its scoped tab CSS into the view automatically.
 | `actions` | `array` | No | Action IDs that directly activate the tab in Pass 1 (when the controller also matches). Use kebab-case URL action IDs such as `create-class`, `report-card`, `grade-sheet`. |
 | `ref` | `string` | No | Substring token scanned in Pass 2 against the HTTP Referer and current URL (e.g. `ref=students`). Only evaluated if the current action is allowed by `refActions`. |
 | `visible` | `boolean` | No | Strict `false` removes the tab before matching. Any other value (`true`, `null`, `0`, `''`) renders it. Defaults to rendered. Closures are **not** evaluated by this version — compute RBAC checks in the registry. |
+| `icon` | `array` | No | **(1.1.0+)** Optional leading/trailing icons. Keys `leading` and/or `trailing`, each an array with `'icon'` (string of CSS classes, e.g. `'fas fa-book'`) and optional `'style'` (inline CSS string). Only non-empty icon classes render an `<i>` element. |
 
 ### Top-level `refActions`
 
@@ -194,6 +206,95 @@ It also injects its scoped tab CSS into the view automatically.
 - If omitted entirely, the widget reflects the active controller's public `actionXxx()` methods:
   - `actionFeedAnimals()` adds both `feed-animals` and `feedAnimals`.
   - Keys returned by `actions()` (external standalone actions) are also merged.
+
+### Tab icons (`1.1.0+`)
+
+Add an optional `icon` key to any tab item to render a leading icon, a trailing icon, or both.
+The `icon` option structure is:
+
+| Key | Type | Required | Description |
+| --- | --- | --- | --- |
+| `icon.leading` | `array` | No | Leading icon config, rendered before the label. Omit or leave empty for no leading icon. |
+| `icon.trailing` | `array` | No | Trailing icon config, rendered after the label. Omit or leave empty for no trailing icon. |
+| `icon.*.icon` | `string` | **Yes (for that position)** | CSS classes of the icon, e.g. `'fas fa-book'` (Font Awesome 5/6) or `'bi bi-book'` (Bootstrap Icons). If empty, no `<i>` is rendered for that position. |
+| `icon.*.style` | `string` | No | Inline CSS string applied to that `<i>` (e.g. `'margin-right:5px;color:blue'`). Omitted entirely from HTML when empty. |
+
+All supported combinations (taken from the demo's `EltabsMenuRegistry`):
+
+```php
+// 1. Leading icon only — uses default spacing (no inline style attribute)
+'icon' => [
+    'leading' => ['icon' => 'fas fa-users'],
+],
+
+// 2. Trailing icon only — uses default spacing
+'icon' => [
+    'trailing' => ['icon' => 'fas fa-calendar-check'],
+],
+
+// 3. Both positions — default spacing (no inline `style`)
+'icon' => [
+    'leading'  => ['icon' => 'fas fa-calendar-days'],
+    'trailing' => ['icon' => 'fas fa-clock'],
+],
+
+// 4. Both positions — with custom inline `style` (overrides default margin)
+'icon' => [
+    'leading' => [
+        'icon'  => 'fas fa-book',
+        'style' => 'margin-right:5px;color:blue',
+    ],
+    'trailing' => [
+        'icon'  => 'fas fa-home',
+        'style' => 'margin-left:5px;color:green',
+    ],
+],
+```
+
+Rendered markup inside each tab's `<a>` (label, class attributes, and styles are HTML-encoded):
+
+```html
+<!-- Leading only -->
+<a href="..."><i class="fas fa-users eltab-icon-leading" aria-hidden="true"></i>Student Roster</a>
+
+<!-- Trailing only -->
+<a href="...">Attendance<i class="fas fa-calendar-check eltab-icon-trailing" aria-hidden="true"></i></a>
+
+<!-- Both, with custom inline styles -->
+<a href="..."><i class="fas fa-book eltab-icon-leading" style="margin-right:5px;color:blue" aria-hidden="true"></i>Grade Sheet<i class="fas fa-home eltab-icon-trailing" style="margin-left:5px;color:green" aria-hidden="true"></i></a>
+
+<!-- No icon (default for tabs without `icon`) -->
+<a href="...">Fees &amp; Balances</a>
+```
+
+Loading the icon library in your host app (example with Font Awesome 6 CDN in `AppAsset`):
+
+```php
+class AppAsset extends \yii\web\AssetBundle
+{
+    public $basePath = '@webroot';
+    public $baseUrl = '@web';
+    public $css = [
+        'css/site.css',
+        'https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css',
+    ];
+}
+```
+
+Notes:
+
+- **Icon CSS is not bundled by the widget.** Load your icon library in your host application
+  (e.g. Font Awesome 6 CSS via CDN or asset bundle, Bootstrap Icons CSS, etc.). The classes you
+  pass in `'icon'` must match the icon library you load (`fas ...` for Font Awesome 5/6 solid icons).
+- Only non-empty `'icon'` classes render an `<i>` tag. When `icon` is omitted (or a position is
+  omitted/empty), no `<i>` is emitted for that position, so existing `1.0` configurations render
+  the same anchor markup as before.
+- Default spacing is provided by scoped widget CSS (`margin-right: 5px` on `.eltab-icon-leading`
+  and `margin-left: 5px` on `.eltab-icon-trailing`). Inline `'style'` values override that default.
+- Rendered icons get `aria-hidden="true"` so screen readers skip decorative glyphs.
+- Supply `'style'` only from trusted configuration (not end-user input): HTML encoding protects
+  the attribute boundary, but does not sanitize CSS rules. Inline styles also take precedence over
+  the widget's active/hover text colors.
 
 ### Matching rules
 
@@ -230,6 +331,9 @@ with static session-backed CRUD data (no database required):
 - **Auto-reflected `refActions`:** Results page under `exams-test`.
 - **kebab-case action IDs:** `actionCreateClass()` → `create-class`, `actionGradeSheet()` → `grade-sheet`.
 - **Multi-controller tab whitelist:** shared Grade Sheet tab definition.
+- **Icon variations (1.1.0+):** leading-only, trailing-only, and both positions — with and without
+  inline `style` — alongside icon-free tabs (best seen side by side in the Students and School bundles).
+  Font Awesome 6 CSS is loaded from CDN in the demo's `AppAsset`.
 - **Visibility pruning:** Admin/Guest toggle hides the Fees tab with strict `visible => false`.
 - Every page includes an explanation card showing the live controller/action, URLs and how the
   active tab was resolved. The registry file is heavily commented as living documentation.
@@ -238,11 +342,11 @@ with static session-backed CRUD data (no database required):
 
 | Module | Start URL | What it demonstrates |
 | --- | --- | --- |
-| Site | `/site/index` | Tabbed documentation pages |
-| School | `/school/index` | `controllerId` fallback + kebab-case actions |
-| Students | `/student/index` | Full CRUD tab tracking |
+| Site | `/site/index` | Tabbed documentation pages; icon-free baseline tabs (no `<i>` tags) |
+| School | `/school/index` | `controllerId` fallback + kebab-case actions + leading-only, trailing-only, and both icons with default spacing (no inline `style`) |
+| Students | `/student/index` | Full CRUD tab tracking + side-by-side icon showcase: leading-only (`Roster`), trailing-only (`Attendance`), both with inline styles (`Grade Sheet`), and icon-free tabs (`Fees`, `Report Cards`) |
 | Students (Pass 2) | `/student/report-card?ref=report-cards` | URL and referrer fallback |
-| Exams | `/exams-test/index` | Auto-reflected `refActions` |
+| Exams | `/exams-test/index` | Auto-reflected `refActions` + leading-only (`All Exams`) vs both-icons (`Grade Sheet`) vs icon-free (`Results`) |
 | Visibility | `/student/index` + Guest toggle | `visible => false` pruning |
 
 ### Run the demo
@@ -258,35 +362,81 @@ php yii serve 127.0.0.1 --port 8081
 Open <http://127.0.0.1:8081/>. Use `--port` (or `-p`) to choose another port, and bind to
 `0.0.0.0` instead of `127.0.0.1` if you want to access it from other devices on your network.
 
+> **Icon tabs in the demo:** icons render only when the installed package is **`1.1.0+`** and the
+> browser can reach the **Font Awesome 6 CDN** (`cdnjs.cloudflare.com`) configured in `AppAsset`.
+> If an existing `demo/composer.lock` still locks `1.0.0`, run
+> `composer update isiikoivan/yii2-eltab-menu` inside `demo/` (or point the demo at your local
+> checkout as shown below). Tabs work without internet, but icon glyphs will not appear until
+> the icon CSS loads.
+
 For a click-by-click walkthrough, route map, troubleshooting, and Docker instructions, see
 [`demo/README.md`](demo/README.md).
 
 ### Developing the widget locally
 
-The demo requires the published `isiikoivan/yii2-eltab-menu` package from Packagist. To test local
-changes to this repository, point the demo at your checkout with a Composer path repository.
+The demo's `composer.json` requires the published `isiikoivan/yii2-eltab-menu` package from
+Packagist by default. To test local (unreleased) changes in this repository, point the demo at
+your checkout with a Composer path repository.
 
-In `demo/composer.json`, use a permissive version constraint and add the path repository:
+In `demo/composer.json`, add a path repository mapping the checkout to a `1.1.0` version:
 
 ```json
 "require": {
-    "isiikoivan/yii2-eltab-menu": "*"
+    "isiikoivan/yii2-eltab-menu": "^1.0"
 },
 "repositories": [
-    { "type": "path", "url": "../", "options": { "symlink": true } },
+    {
+        "type": "path",
+        "url": "../",
+        "options": {
+            "symlink": true,
+            "versions": {
+                "isiikoivan/yii2-eltab-menu": "1.1.0"
+            }
+        }
+    },
     { "type": "composer", "url": "https://asset-packagist.org" }
 ]
 ```
 
-Then refresh the demo's dependencies:
+Then refresh the demo's dependency:
 
 ```bash
 cd demo
 composer update isiikoivan/yii2-eltab-menu
 ```
 
+Why the `versions` option is needed: `demo/composer.json` uses `"minimum-stability": "stable"`,
+and on a branch like `icons` or `feature/add-icons` Composer infers a dev version such as
+`dev-icons`, which would fail the stability/version constraint. Pinning `"versions"` to `1.1.0`
+satisfies `"^1.0"` cleanly and keeps `"symlink": true` live-linked to `src/`.
+
 The `url` above assumes the demo is inside the package repository. If the demo is elsewhere,
-change it to the path of your local package checkout.
+change it to the path of your local package checkout. Restore `demo/composer.json` when you are
+done if you only changed it for local testing (running `composer install` then reinstalls from
+Packagist).
+
+### Running the widget icon tests
+
+Icon rendering and `1.0` markup backward-compatibility are covered by
+`demo/tests/Unit/widgets/EltabMenuIconTest.php`. Run it from `demo/` with either Codeception or
+PHPUnit directly:
+
+```bash
+cd demo
+
+# Via Codeception (build actor classes once first):
+./vendor/bin/codecept build
+./vendor/bin/codecept run Unit tests/Unit/widgets/EltabMenuIconTest.php
+
+# Or directly with PHPUnit (no Codeception bootstrap):
+./vendor/bin/phpunit --no-configuration --bootstrap tests/_bootstrap.php \
+    tests/Unit/widgets/EltabMenuIconTest.php
+```
+
+Expected result: `OK (7 tests, 21 assertions)`. The test resolves `el-tab-menu.php` from the
+directory of the **autoloaded `EltabMenuWidget` class**, so it immediately fails if `demo/vendor`
+is still running an older package copy without icon support.
 
 ---
 
